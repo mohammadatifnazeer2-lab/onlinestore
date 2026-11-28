@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ShopWave - Full-stack e-commerce store
 
-## Getting Started
+Next.js 14 (App Router) + TypeScript + Tailwind CSS + MySQL (mysql2) + JWT auth (jose, httpOnly cookie) + bcrypt hashing + Lucide icons.
 
-First, run the development server:
+## Requirements
+- Node.js 18.17+ (20 recommended)
+- MySQL 8+ running locally
 
+## Setup
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env        # then edit DB_PASSWORD and JWT_SECRET
+npm run db:setup            # creates database, tables and sample data
+npm run dev                 # http://localhost:3000
+```
+Generate a strong secret: `openssl rand -base64 48`
+
+`npm run db:reset` drops the database and re-seeds it.
+
+## Demo accounts
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@shop.com | Admin@123 |
+| Customer | customer@shop.com | Customer@123 |
+
+Coupons: `WELCOME10` (10% off), `SAVE20` ($20 off orders over $100).
+
+## Production
+```bash
+npm run build && npm start
+```
+Set a real `JWT_SECRET`, use HTTPS (cookies are `secure` in production) and change the seeded admin password.
+
+## Structure
+```
+database/schema.sql        MySQL schema (PKs, FKs, indexes)
+scripts/setup-db.mjs       creates DB + seeds products, categories, users, coupons
+src/middleware.ts          protects /account, /checkout, /admin and /api/admin
+src/lib/                   db pool, auth (JWT), api helpers, validators (zod), orders, payments
+src/app/api/               REST API route handlers
+src/app/                   pages: home, products, cart, checkout, account/*, admin/*
+src/components/            Navbar, ProductCard, Filters, Providers (auth/cart/wishlist/toasts), ui
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Feature map
+- Storefront: hero, categories, offers, featured, newsletter; search, sort, filters, pagination
+- Auth: register, login, logout, bcrypt (cost 12), JWT in httpOnly cookie, login rate limit
+- Cart (stored in MySQL), checkout, coupons, stock check inside a DB transaction
+- Orders: history, tracking timeline, customer cancel (restocks), admin status updates
+- Account: profile, addresses, orders, wishlist, change password
+- Reviews and ratings (aggregates recalculated), related products
+- Admin: sales overview, products and inventory, categories, orders, customers, coupons
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Payments
+`src/lib/payments.ts` defines a `PaymentProvider` interface. Cash on delivery and a simulated card
+provider (`PAYMENT_PROVIDER=mock`) are included. To add Stripe, JazzCash, Safepay and so on, implement
+the interface, register it in `getProvider()`, and have the gateway call `POST /api/payments/webhook`
+with an HMAC-SHA256 hex signature in the `x-signature` header (secret: `PAYMENT_WEBHOOK_SECRET`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+- Product images use picsum.photos placeholders; replace URLs in the admin panel.
+- `bcryptjs` is used instead of native `bcrypt` (same API, no compile step). Swap the import to use `bcrypt`.
+- Money is DECIMAL in MySQL; currency is set with `NEXT_PUBLIC_CURRENCY`.

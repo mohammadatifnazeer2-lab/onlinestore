@@ -1,0 +1,51 @@
+'use client';
+import Link from 'next/link';
+import { Heart, ShoppingBag } from 'lucide-react';
+import { useApp } from './Providers';
+import { Img, Stars } from './ui';
+import { cn, discountPct, formatPrice } from '@/lib/utils';
+import type { Product } from '@/lib/types';
+
+export default function ProductCard({ p }: { p: Product }) {
+  const { addToCart, wishlist, toggleWish } = useApp();
+  const off = discountPct(p.price, p.compare_price);
+  const wished = wishlist.includes(p.id);
+  const out = p.stock < 1;
+
+  return (
+    <article className="group card flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+      <div className="relative">
+        <Link href={`/products/${p.slug}`} className="block aspect-square overflow-hidden bg-slate-100">
+          <Img src={p.image_url} alt={p.name} className={cn('h-full w-full object-cover transition-transform duration-500 group-hover:scale-105', out && 'opacity-60')} />
+        </Link>
+        <div className="absolute left-3 top-3 flex flex-col gap-1.5">
+          {off > 0 && <span className="badge bg-saffron-400 text-brand-950">{off}% off</span>}
+          {out && <span className="badge bg-slate-800 text-white">Sold out</span>}
+          {!out && p.stock <= 5 && <span className="badge bg-red-600 text-white">Only {p.stock} left</span>}
+        </div>
+        <button
+          onClick={() => toggleWish(p.id)}
+          aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-pressed={wished}
+          className="absolute right-3 top-3 rounded-full bg-white/95 p-2 shadow-sm transition-colors hover:bg-white"
+        >
+          <Heart size={18} className={wished ? 'fill-red-500 text-red-500' : 'text-slate-500'} />
+        </button>
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        {p.category_name && <p className="text-xs text-slate-500">{p.category_name}</p>}
+        <Link href={`/products/${p.slug}`} className="mt-0.5 line-clamp-2 font-display font-semibold text-brand-950 hover:text-brand-700">{p.name}</Link>
+        <div className="mt-1.5"><Stars value={p.rating_avg} count={p.rating_count} /></div>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <div>
+            <span className="text-lg font-bold text-brand-950">{formatPrice(p.price)}</span>
+            {p.compare_price && p.compare_price > p.price && <span className="ml-2 text-sm text-slate-400 line-through">{formatPrice(p.compare_price)}</span>}
+          </div>
+          <button onClick={() => addToCart(p.id)} disabled={out} aria-label={`Add ${p.name} to cart`} className="btn-primary btn-sm !rounded-lg !p-2.5">
+            <ShoppingBag size={17} />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
