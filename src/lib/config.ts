@@ -1,4 +1,4 @@
-export const SITE_NAME = 'ShopWave';
+export const SITE_NAME = 'Online Store';
 export const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || 'PKR';
 export const FREE_SHIPPING_THRESHOLD = Number(process.env.NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD) || 5000;
 export const SHIPPING_FEE = Number(process.env.NEXT_PUBLIC_SHIPPING_FEE) || 250;
