@@ -4,7 +4,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '@/components/Providers';
 import { ErrorText, Field, Modal, PageLoader } from '@/components/ui';
 import { api, useFetch } from '@/lib/client';
-import { cn, formatDate } from '@/lib/utils';
+import { cn, formatDate, formatPrice, toLocalInput } from '@/lib/utils';
 
 const blank = { id: 0, code: '', type: 'percent', value: '10', min_order: '0', max_uses: '', expires_at: '', active: true };
 
@@ -16,12 +16,12 @@ export default function AdminCoupons() {
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof blank) => (e: React.ChangeEvent<any>) => setForm({ ...form!, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
-  const edit = (c: any) => { setError(''); setForm({ id: c.id, code: c.code, type: c.type, value: String(c.value), min_order: String(c.min_order), max_uses: c.max_uses ?? '', expires_at: c.expires_at ? String(c.expires_at).replace(' ', 'T').slice(0, 16) : '', active: !!c.active }); };
+  const edit = (c: any) => { setError(''); setForm({ id: c.id, code: c.code, type: c.type, value: String(c.value), min_order: String(c.min_order), max_uses: c.max_uses ?? '', expires_at: toLocalInput(c.expires_at), active: !!c.active }); };
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(''); setBusy(true);
     try {
-      await api(form!.id ? `/api/admin/coupons/${form!.id}` : '/api/admin/coupons', { method: form!.id ? 'PUT' : 'POST', body: { ...form, max_uses: form!.max_uses === '' ? null : form!.max_uses, expires_at: form!.expires_at || null } });
+      await api(form!.id ? `/api/admin/coupons/${form!.id}` : '/api/admin/coupons', { method: form!.id ? 'PUT' : 'POST', body: { ...form, max_uses: form!.max_uses === '' ? null : form!.max_uses, expires_at: form!.expires_at ? new Date(form!.expires_at).toISOString() : null } });
       toast('Coupon saved'); setForm(null); reload();
     } catch (err: any) { setError(err.message); }
     finally { setBusy(false); }
@@ -42,8 +42,8 @@ export default function AdminCoupons() {
             {data?.items.map((c) => (
               <tr key={c.id}>
                 <td className="td font-mono font-semibold text-brand-950">{c.code}</td>
-                <td className="td">{c.type === 'percent' ? `${c.value}%` : `$${Number(c.value).toFixed(2)}`}</td>
-                <td className="td">${Number(c.min_order).toFixed(2)}</td>
+                <td className="td">{c.type === 'percent' ? `${c.value}%` : formatPrice(c.value)}</td>
+                <td className="td">{formatPrice(c.min_order)}</td>
                 <td className="td">{c.used_count}{c.max_uses ? ` / ${c.max_uses}` : ''}</td>
                 <td className="td text-slate-500">{c.expires_at ? formatDate(c.expires_at) : 'Never'}</td>
                 <td className="td"><span className={cn('badge', c.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500')}>{c.active ? 'Active' : 'Disabled'}</span></td>

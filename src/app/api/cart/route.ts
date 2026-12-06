@@ -15,7 +15,7 @@ export const POST = handler(async (req) => {
   if (p.stock < 1) return fail('Sorry, this item is out of stock', 409);
   await exec(
     `INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?,?,?)
-     ON DUPLICATE KEY UPDATE quantity = LEAST(quantity + VALUES(quantity), ?)`,
+     ON CONFLICT (user_id, product_id) DO UPDATE SET quantity = LEAST(cart_items.quantity + EXCLUDED.quantity, ?::int)`,
     [u.id, d.productId, Math.max(1, Math.min(d.quantity, p.stock)), p.stock]);
   return ok(await getCart(u.id));
 });

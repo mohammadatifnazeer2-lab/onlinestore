@@ -6,7 +6,7 @@ const SELECT = `SELECT p.*, c.name AS category_name, c.slug AS category_slug
 
 export const normProduct = (r: any): Product => ({
   ...r,
-  images: typeof r.images === 'string' ? JSON.parse(r.images) : r.images || [],
+  images: typeof r.images === 'string' ? JSON.parse(r.images) : Array.isArray(r.images) ? r.images : [],
   rating_avg: Number(r.rating_avg),
 });
 
@@ -17,20 +17,23 @@ export type ListParams = {
 
 const SORTS: Record<string, string> = {
   newest: 'p.created_at DESC, p.id DESC',
-  price_asc: 'p.price ASC',
-  price_desc: 'p.price DESC',
-  rating: 'p.rating_avg DESC, p.rating_count DESC',
+  price_asc: 'p.price ASC, p.id ASC',
+  price_desc: 'p.price DESC, p.id ASC',
+  rating: 'p.rating_avg DESC, p.rating_count DESC, p.id ASC',
   name: 'p.name ASC',
-  discount: '(p.compare_price - p.price) / p.compare_price DESC',
+  discount: '((p.compare_price - p.price) / NULLIF(p.compare_price, 0)) DESC NULLS LAST, p.id ASC',
 };
+
+/** Escapes LIKE wildcards so a search for "50%" matches literally. */
+const likeEscape = (s: string) => s.replace(/[\\%_]/g, (m) => '\\' + m);
 
 export async function listProducts(sp: ListParams, includeInactive = false) {
   const where: string[] = [];
   const params: any[] = [];
   if (!includeInactive) where.push('p.is_active = 1');
   if (sp.q) {
-    const l = `%${sp.q.slice(0, 100)}%`;
-    where.push('(p.name LIKE ? OR p.description LIKE ? OR c.name LIKE ?)');
+    const l = `%${likeEscape(sp.q.slice(0, 100))}%`;
+    where.push('(p.name ILIKE ? OR p.description ILIKE ? OR c.name ILIKE ?)');
     params.push(l, l, l);
   }
   if (sp.category) { where.push('c.slug = ?'); params.push(sp.category); }
@@ -59,7 +62,7 @@ export async function getProductBySlug(slug: string) {
 
 export async function getRelated(p: Product) {
   const r = await query(
-    `${SELECT} WHERE p.is_active = 1 AND p.id <> ? AND p.category_id <=> ? ORDER BY p.rating_avg DESC, p.id DESC LIMIT 4`,
+    `${SELECT} WHERE p.is_active = 1 AND p.id <> ? AND p.category_id IS NOT DISTINCT FROM ? ORDER BY p.rating_avg DESC, p.id DESC LIMIT 4`,
     [p.id, p.category_id]);
   return r.map(normProduct);
 }

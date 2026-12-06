@@ -6,6 +6,7 @@ import { CheckCircle2, Check, Package, Truck, ClipboardList, Home, XCircle } fro
 import { useApp } from '@/components/Providers';
 import { ErrorText, Img, PageLoader, StatusBadge } from '@/components/ui';
 import { api, useFetch } from '@/lib/client';
+import { PAYMENT_LABELS, type PaymentMethod } from '@/lib/config';
 import { cn, formatDate, formatPrice } from '@/lib/utils';
 
 const steps = [
@@ -39,7 +40,7 @@ function Detail() {
   return (
     <div className="space-y-6">
       {placed && (
-        <div className="flex items-start gap-3 rounded-xl bg-brand-50 p-5 text-brand-900">
+        <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 text-brand-900">
           <CheckCircle2 className="mt-0.5 shrink-0 text-brand-600" />
           <div><p className="font-display text-lg font-bold">Thank you, your order is placed</p><p className="text-sm">We have received order #{o.id}. You can follow its progress below.</p></div>
         </div>
@@ -85,8 +86,10 @@ function Detail() {
         </section>
         <section className="card p-6">
           <h3 className="mb-3 font-bold">Payment</h3>
-          <p className="text-sm text-slate-600">{o.payment_method === 'cod' ? 'Cash on delivery' : 'Paid online by card'}</p>
-          {o.payment_ref && <p className="mt-1 text-xs text-slate-400">Ref: {o.payment_ref}</p>}
+          <p className="text-sm font-medium text-slate-700">{PAYMENT_LABELS[o.payment_method as PaymentMethod] || o.payment_method}</p>
+          {o.payment_detail && <p className="mt-0.5 text-sm text-slate-500">{o.payment_detail}</p>}
+          {o.payment_method === 'cod' && o.payment_status !== 'paid' && <p className="mt-1 text-xs text-slate-500">Please pay the courier {formatPrice(o.total)} in cash on delivery.</p>}
+          {o.payment_ref && <p className="mt-1 break-all text-xs text-slate-400">Ref: {o.payment_ref}</p>}
           <div className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
             <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(o.subtotal)}</span></div>
             {o.discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount {o.coupon_code && `(${o.coupon_code})`}</span><span>-{formatPrice(o.discount)}</span></div>}

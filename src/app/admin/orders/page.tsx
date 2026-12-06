@@ -5,7 +5,7 @@ import { Search } from 'lucide-react';
 import { useApp } from '@/components/Providers';
 import { PageLoader } from '@/components/ui';
 import { api, useFetch } from '@/lib/client';
-import { ORDER_STATUSES, PAYMENT_STATUSES } from '@/lib/config';
+import { ORDER_STATUSES, PAYMENT_LABELS, PAYMENT_STATUSES, type PaymentMethod } from '@/lib/config';
 import { formatDate, formatPrice } from '@/lib/utils';
 
 export default function AdminOrders() {
@@ -44,7 +44,7 @@ export default function AdminOrders() {
                   <td className="td"><Link href={`/account/orders/${o.id}`} className="font-semibold text-brand-700 hover:underline">#{o.id}</Link></td>
                   <td className="td"><p className="font-medium text-brand-950">{o.ship_name}</p><p className="text-xs text-slate-500">{o.email}</p></td>
                   <td className="td text-slate-500">{formatDate(o.created_at)}</td>
-                  <td className="td font-semibold">{formatPrice(o.total)}<p className="text-xs font-normal uppercase text-slate-400">{o.payment_method}</p></td>
+                  <td className="td font-semibold">{formatPrice(o.total)}<p className="text-xs font-normal text-slate-400">{PAYMENT_LABELS[o.payment_method as PaymentMethod] || o.payment_method}{o.payment_detail ? ` - ${o.payment_detail}` : ''}</p></td>
                   <td className="td"><select value={o.payment_status} onChange={(e) => update(o.id, { payment_status: e.target.value })} aria-label={`Payment status for order ${o.id}`} className="input w-auto py-1.5 capitalize">{PAYMENT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></td>
                   <td className="td"><select value={o.status} disabled={o.status === 'cancelled'} onChange={(e) => update(o.id, { status: e.target.value })} aria-label={`Status for order ${o.id}`} className="input w-auto py-1.5 capitalize">{ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></td>
                 </tr>

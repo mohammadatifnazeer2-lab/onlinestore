@@ -14,7 +14,7 @@ export const POST = handler(async (req) => {
   if (!(await query('SELECT id FROM products WHERE id = ?', [d.productId])).length) return fail('Product not found', 404);
   await exec(
     `INSERT INTO reviews (product_id, user_id, rating, comment) VALUES (?,?,?,?)
-     ON DUPLICATE KEY UPDATE rating = VALUES(rating), comment = VALUES(comment), created_at = NOW()`,
+     ON CONFLICT (product_id, user_id) DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, created_at = NOW()`,
     [d.productId, u.id, d.rating, d.comment || null]);
   await exec(
     `UPDATE products SET

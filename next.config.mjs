@@ -3,6 +3,8 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   eslint: { ignoreDuringBuilds: true },
+  // Keep the PostgreSQL driver out of the webpack bundle (avoids optional "pg-native" warnings).
+  experimental: { serverComponentsExternalPackages: ['pg'] },
   async headers() {
     return [
       {

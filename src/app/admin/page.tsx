@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { AlertTriangle, DollarSign, Package, ShoppingCart, Users } from 'lucide-react';
+import { AlertTriangle, Banknote, Package, ShoppingCart, Users } from 'lucide-react';
 import { PageLoader, StatusBadge } from '@/components/ui';
 import { useFetch } from '@/lib/client';
 import { formatDate, formatPrice } from '@/lib/utils';
@@ -12,7 +12,7 @@ export default function AdminOverview() {
   const { totals: t, days, top, low, byStatus, recent } = data;
   const max = Math.max(1, ...days.map((d: any) => d.revenue));
   const cards = [
-    { label: 'Sales (excl. cancelled)', value: formatPrice(t.revenue), icon: DollarSign },
+    { label: 'Sales (excl. cancelled)', value: formatPrice(t.revenue), icon: Banknote },
     { label: 'Orders', value: `${t.orders} (${t.pending} pending)`, icon: ShoppingCart },
     { label: 'Customers', value: t.customers, icon: Users },
     { label: 'Active products', value: t.products, icon: Package },

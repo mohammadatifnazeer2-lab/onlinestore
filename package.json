@@ -1,11 +1,13 @@
 {
   "name": "shopwave",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
+  "engines": { "node": ">=18.17" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
     "db:setup": "node scripts/setup-db.mjs",
     "db:reset": "node scripts/setup-db.mjs --reset"
   },
@@ -14,8 +16,8 @@
     "dotenv": "^16.4.5",
     "jose": "^5.9.3",
     "lucide-react": "^0.453.0",
-    "mysql2": "^3.11.3",
     "next": "14.2.15",
+    "pg": "^8.13.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^3.23.8"
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.16.11",
+    "@types/pg": "^8.11.10",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",

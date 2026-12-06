@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { PAYMENT_METHODS } from './config';
+import { validatePayment } from './payment-utils';
 
 export const addressSchema = z.object({
   label: z.string().trim().max(40).default('Home'),
@@ -41,6 +43,34 @@ export const couponSchema = z.object({
   value: z.coerce.number().positive('Value must be greater than 0'),
   min_order: z.coerce.number().min(0).default(0),
   max_uses: nullableNumber(1),
-  expires_at: z.string().trim().max(30).optional().nullable().transform((s) => (s ? s.replace('T', ' ').slice(0, 19) : null)),
+  expires_at: z.string().trim().max(40).optional().nullable().transform((s) => {
+    if (!s) return null;
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }),
   active: z.boolean().default(true),
 });
+
+export const checkoutAddressSchema = addressSchema.omit({ label: true, is_default: true });
+
+export const checkoutSchema = z
+  .object({
+    address: checkoutAddressSchema,
+    paymentMethod: z.enum(PAYMENT_METHODS, { errorMap: () => ({ message: 'Choose a payment method' }) }),
+    walletNumber: z.string().trim().max(20).optional().or(z.literal('')),
+    card: z
+      .object({
+        number: z.string().max(30),
+        name: z.string().trim().max(80),
+        expiry: z.string().max(7),
+        cvc: z.string().max(4),
+      })
+      .optional(),
+    couponCode: z.string().trim().max(40).optional().or(z.literal('')),
+    notes: z.string().trim().max(500).optional().or(z.literal('')),
+    saveAddress: z.boolean().optional(),
+  })
+  .superRefine((d, ctx) => {
+    const err = validatePayment({ method: d.paymentMethod, walletNumber: d.walletNumber, card: d.card });
+    if (err) ctx.addIssue({ code: z.ZodIssueCode.custom, message: err, path: ['payment'] });
+  });

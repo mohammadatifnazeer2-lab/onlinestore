@@ -1,25 +1,7 @@
-import { z } from 'zod';
 import { handler, ok, requireUser } from '@/lib/api';
 import { query, exec } from '@/lib/db';
 import { placeOrder } from '@/lib/orders';
-
-const addressSchema = z.object({
-  full_name: z.string().trim().min(2, 'Enter the recipient name').max(80),
-  phone: z.string().trim().min(6, 'Enter a valid phone number').max(30),
-  line1: z.string().trim().min(3, 'Enter your street address').max(190),
-  line2: z.string().trim().max(190).optional().or(z.literal('')),
-  city: z.string().trim().min(2, 'Enter your city').max(80),
-  state: z.string().trim().max(80).optional().or(z.literal('')),
-  postal_code: z.string().trim().min(2, 'Enter your postal code').max(20),
-  country: z.string().trim().min(2, 'Enter your country').max(80),
-});
-const schema = z.object({
-  address: addressSchema,
-  paymentMethod: z.enum(['cod', 'card']),
-  couponCode: z.string().trim().max(40).optional().or(z.literal('')),
-  notes: z.string().trim().max(500).optional().or(z.literal('')),
-  saveAddress: z.boolean().optional(),
-});
+import { checkoutSchema } from '@/lib/validators';
 
 export const GET = handler(async () => {
   const u = await requireUser();
@@ -33,8 +15,15 @@ export const GET = handler(async () => {
 
 export const POST = handler(async (req) => {
   const u = await requireUser();
-  const d = schema.parse(await req.json());
-  const order = await placeOrder(u.id, u.email, { address: d.address, paymentMethod: d.paymentMethod, couponCode: d.couponCode || undefined, notes: d.notes });
+  const d = checkoutSchema.parse(await req.json());
+  const order = await placeOrder(u.id, u.email, {
+    address: d.address,
+    paymentMethod: d.paymentMethod,
+    walletNumber: d.walletNumber || undefined,
+    card: d.card,
+    couponCode: d.couponCode || undefined,
+    notes: d.notes,
+  });
   if (d.saveAddress) {
     const a = d.address;
     const has = await query('SELECT id FROM addresses WHERE user_id = ? AND line1 = ? AND postal_code = ?', [u.id, a.line1, a.postal_code]);

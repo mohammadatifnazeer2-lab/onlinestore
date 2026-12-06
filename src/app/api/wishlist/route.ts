@@ -23,6 +23,6 @@ export const POST = handler(async (req) => {
   const del = await exec('DELETE FROM wishlist WHERE user_id = ? AND product_id = ?', [u.id, productId]);
   if (del.affectedRows) return ok({ wished: false });
   if (!(await query('SELECT id FROM products WHERE id = ?', [productId])).length) return fail('Product not found', 404);
-  await exec('INSERT INTO wishlist (user_id, product_id) VALUES (?,?)', [u.id, productId]);
+  await exec('INSERT INTO wishlist (user_id, product_id) VALUES (?,?) ON CONFLICT (user_id, product_id) DO NOTHING', [u.id, productId]);
   return ok({ wished: true });
 });

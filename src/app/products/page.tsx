@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, SearchX } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import Filters, { SortSelect } from '@/components/Filters';
 import { Empty } from '@/components/ui';
+import PageHeader from '@/components/PageHeader';
 import { getCategories, listProducts, type ListParams } from '@/lib/products';
 
 export const metadata = { title: 'Shop' };
@@ -20,15 +21,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Lis
   };
 
   return (
-    <div className="container-x py-10">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
-          <p className="mt-1 text-sm text-slate-500">{data.total} {data.total === 1 ? 'product' : 'products'}</p>
-        </div>
+    <>
+      <PageHeader
+        title={title}
+        subtitle={`${data.total} ${data.total === 1 ? 'product' : 'products'} found`}
+        crumbs={[{ label: 'Shop', href: current || searchParams.q || searchParams.deals ? '/products' : undefined }, ...(current ? [{ label: current.name }] : [])]}
+      >
         <Suspense><SortSelect /></Suspense>
-      </div>
-
+      </PageHeader>
+    <div className="container-x py-10">
       <div className="grid gap-8 lg:grid-cols-[250px_1fr]">
         <Suspense><Filters categories={cats as any} /></Suspense>
         <div>
@@ -52,5 +53,6 @@ export default async function ProductsPage({ searchParams }: { searchParams: Lis
         </div>
       </div>
     </div>
+    </>
   );
 }

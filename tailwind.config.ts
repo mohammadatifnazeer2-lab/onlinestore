@@ -17,11 +17,22 @@ const config: Config = {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         display: ['var(--font-display)', 'system-ui', 'sans-serif'],
       },
+      boxShadow: {
+        soft: '0 1px 2px rgba(11,35,29,.04), 0 8px 24px -10px rgba(11,35,29,.12)',
+        lift: '0 2px 4px rgba(11,35,29,.05), 0 18px 40px -14px rgba(11,35,29,.22)',
+      },
       keyframes: {
         pop: { '0%': { opacity: '0', transform: 'translateY(8px) scale(.98)' }, '100%': { opacity: '1', transform: 'none' } },
         slide: { '0%': { transform: 'translateX(100%)' }, '100%': { transform: 'none' } },
+        marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
+        rise: { '0%': { opacity: '0', transform: 'translateY(18px)' }, '100%': { opacity: '1', transform: 'none' } },
       },
-      animation: { pop: 'pop .18s ease-out', slide: 'slide .22s ease-out' },
+      animation: {
+        pop: 'pop .18s ease-out',
+        slide: 'slide .22s ease-out',
+        marquee: 'marquee 40s linear infinite',
+        rise: 'rise .7s ease-out both',
+      },
     },
   },
   plugins: [],

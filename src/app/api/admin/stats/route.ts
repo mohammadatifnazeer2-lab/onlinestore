@@ -11,7 +11,7 @@ export const GET = handler(async () => {
       (SELECT COUNT(*) FROM users WHERE role = 'customer') AS customers,
       (SELECT COUNT(*) FROM products WHERE is_active = 1) AS products`),
     query(`SELECT DATE(created_at) AS d, COUNT(*) AS orders, SUM(total) AS revenue FROM orders
-      WHERE status <> 'cancelled' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) GROUP BY DATE(created_at)`),
+      WHERE status <> 'cancelled' AND created_at >= CURRENT_DATE - INTERVAL '13 days' GROUP BY DATE(created_at)`),
     query(`SELECT oi.name, SUM(oi.quantity) AS sold, SUM(oi.quantity * oi.price) AS revenue FROM order_items oi
       JOIN orders o ON o.id = oi.order_id WHERE o.status <> 'cancelled' GROUP BY oi.name ORDER BY sold DESC LIMIT 5`),
     query('SELECT id, name, stock FROM products WHERE stock <= 5 AND is_active = 1 ORDER BY stock ASC LIMIT 8'),

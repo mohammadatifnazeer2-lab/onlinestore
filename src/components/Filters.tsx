@@ -94,7 +94,7 @@ export default function Filters({ categories }: { categories: Cat[] }) {
   return (
     <>
       <button onClick={() => setOpen(!open)} className="btn-outline mb-4 w-full lg:hidden"><SlidersHorizontal size={16} /> {open ? 'Hide filters' : 'Show filters'}</button>
-      <aside className={`${open ? 'block' : 'hidden'} card mb-6 p-5 lg:sticky lg:top-32 lg:mb-0 lg:block`}>{body}</aside>
+      <aside className={`${open ? 'block' : 'hidden'} card mb-6 p-5 lg:sticky lg:top-24 lg:mb-0 lg:block`}>{body}</aside>
     </>
   );
 }

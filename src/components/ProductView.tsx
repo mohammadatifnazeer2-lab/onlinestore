@@ -69,7 +69,7 @@ export default function ProductView({ p }: { p: Product }) {
         <ul className="mt-8 grid gap-3 border-t border-line pt-6 text-sm sm:grid-cols-3">
           <li className="flex items-center gap-2.5"><Truck size={19} className="text-brand-600" /> Delivery in 3 to 5 days</li>
           <li className="flex items-center gap-2.5"><RotateCcw size={19} className="text-brand-600" /> 30-day returns</li>
-          <li className="flex items-center gap-2.5"><ShieldCheck size={19} className="text-brand-600" /> Secure checkout</li>
+          <li className="flex items-center gap-2.5"><ShieldCheck size={19} className="text-brand-600" /> Cash, card, JazzCash, Easypaisa</li>
         </ul>
       </div>
     </div>
